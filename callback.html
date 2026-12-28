@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Authorization callback</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2933; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 8rem; padding: .75rem; font: .95rem monospace; overflow-wrap: anywhere; }
+    button { padding: .7rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Authorization callback</h1>
+    <p id="message">Copy the full callback URL below and paste it back into Grok Bot.</p>
+    <label for="callback">Full callback URL</label>
+    <textarea id="callback" readonly spellcheck="false"></textarea>
+    <p><button id="copy" type="button">Copy callback URL</button></p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p>This URL contains a temporary authorization code. Do not share it with anyone else.</p>
+  </main>
+  <script>
+    (function () {
+      const field = document.getElementById("callback");
+      const status = document.getElementById("status");
+      field.value = window.location.href;
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("error")) {
+        document.getElementById("message").textContent = "Authorization was not completed. Copy the full callback URL below and paste it back into Grok Bot.";
+      }
+      document.getElementById("copy").addEventListener("click", async function () {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(field.value);
+          } else {
+            field.focus();
+            field.select();
+            if (!document.execCommand("copy")) throw new Error("copy failed");
+          }
+          status.textContent = "Copied. Paste it back into Grok Bot.";
+        } catch (e) {
+          field.focus();
+          field.select();
+          let copied = false;
+          try { copied = document.execCommand("copy"); } catch (_) {}
+          status.textContent = copied ? "Copied. Paste it back into Grok Bot." : "Select the URL above and copy it manually.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
